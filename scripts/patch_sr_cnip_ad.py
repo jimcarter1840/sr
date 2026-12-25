@@ -45,6 +45,16 @@ GLOBAL_DOMAIN_RULE = ("DOMAIN-SET,https://cdn.jsdelivr.net/gh/blackmatrix7/"
                       "Global_Domain.list,PROXY,force-remote-dns")
 FINAL_PROXY = "FINAL,proxy,force-remote-dns"
 
+# 紧跟第一条规则之后的自定义域名规则（first-match：REJECT 在前，强制走代理在后）
+REJECT_BLOCK = [
+    "DOMAIN-SUFFIX,sentry.io,REJECT",
+    "DOMAIN-SUFFIX,appsflyersdk.com,REJECT",
+]
+FORCE_REMOTE_DNS_BLOCK = [
+    "DOMAIN-SUFFIX,forter.com,PROXY,force-remote-dns",
+    "DOMAIN-SUFFIX,qa1fdg.net,PROXY,force-remote-dns",
+]
+
 REJECT_RULE = re.compile(r"^DOMAIN-SUFFIX,[^,]+,[Rr]eject\s*$")
 FINAL_OLD = re.compile(r"^FINAL\s*,\s*proxy\s*$", re.I)
 FINAL_NEW = re.compile(r"^FINAL\s*,\s*proxy\s*,\s*force-remote-dns\s*$", re.I)
@@ -100,6 +110,14 @@ def patch_rule(lines):
     # 5.6 第一条规则
     if not any(l.strip() == FIRST_RULE for l in content):
         content.insert(0, FIRST_RULE)
+
+    # 自定义域名规则：紧跟第一条规则之后（sentry.io / appsflyersdk.com -> REJECT；
+    # forter.com / qa1fdg.net -> 强制走代理+远端 DNS）
+    first_idx = next(i for i, l in enumerate(content) if l.strip() == FIRST_RULE)
+    missing = [r for r in (REJECT_BLOCK + FORCE_REMOTE_DNS_BLOCK)
+               if not any(l.strip() == r for l in content)]
+    if missing:
+        content[first_idx + 1:first_idx + 1] = missing
 
     # 5.2 最后一条 DOMAIN-SUFFIX ... Reject 之后插入 Global_Domain 规则
     if not any(l.strip() == GLOBAL_DOMAIN_RULE for l in content):
