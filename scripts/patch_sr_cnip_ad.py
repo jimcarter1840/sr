@@ -57,6 +57,12 @@ FORCE_REMOTE_DNS_BLOCK = [
     "DOMAIN-SUFFIX,bytepluscdn.com,PROXY,force-remote-dns",
     "DOMAIN-SUFFIX,byteplusvod.com,PROXY,force-remote-dns",
     "DOMAIN-SUFFIX,tobsnssdk.com,PROXY,force-remote-dns",
+    # 币安系疑似克隆/备用登录页基础设施（qa1fdg.net 同族，2026-12-25 补充）
+    "DOMAIN-SUFFIX,devfdg.net,PROXY,force-remote-dns",
+    "DOMAIN-SUFFIX,toolsfdg.net,PROXY,force-remote-dns",
+    "DOMAIN-SUFFIX,marketwebb.me,PROXY,force-remote-dns",
+    "DOMAIN-SUFFIX,bmwweb.biz,PROXY,force-remote-dns",
+    "DOMAIN-SUFFIX,yshyqxx.com,PROXY,force-remote-dns",
 ]
 
 # 大型开源规则集引用（blackmatrix7/ios_rule_script）：
@@ -65,6 +71,11 @@ FORCE_REMOTE_DNS_BLOCK = [
 AD_BLOCK_BLOCK = [
     "RULE-SET,https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Shadowrocket/Advertising/Advertising.list,REJECT",
     "DOMAIN-SET,https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Shadowrocket/Advertising/Advertising_Domain.list,REJECT",
+]
+
+# blackmatrix7 Binance 规则集（币安系域名，走代理 + 强制远程 DNS）
+BINANCE_BLOCK = [
+    "RULE-SET,https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Shadowrocket/Binance/Binance.list,PROXY,force-remote-dns",
 ]
 
 REJECT_RULE = re.compile(r"^DOMAIN-SUFFIX,[^,]+,[Rr]eject\s*$")
@@ -126,7 +137,7 @@ def patch_rule(lines):
     # 自定义域名规则：紧跟第一条规则之后（sentry.io / appsflyersdk.com -> REJECT；
     # forter.com / qa1fdg.net -> 强制走代理+远端 DNS）
     first_idx = next(i for i, l in enumerate(content) if l.strip() == FIRST_RULE)
-    missing = [r for r in (REJECT_BLOCK + FORCE_REMOTE_DNS_BLOCK + AD_BLOCK_BLOCK)
+    missing = [r for r in (REJECT_BLOCK + FORCE_REMOTE_DNS_BLOCK + AD_BLOCK_BLOCK + BINANCE_BLOCK)
                if not any(l.strip() == r for l in content)]
     if missing:
         content[first_idx + 1:first_idx + 1] = missing
