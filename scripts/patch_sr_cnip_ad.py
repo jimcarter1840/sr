@@ -54,6 +54,9 @@ FORCE_REMOTE_DNS_BLOCK = [
     "DOMAIN-SUFFIX,forter.com,PROXY,force-remote-dns",
     "DOMAIN-SUFFIX,qa1fdg.net,PROXY,force-remote-dns",
     "DOMAIN-SUFFIX,cnouyi.pizza,PROXY,force-remote-dns",
+    "DOMAIN-SUFFIX,bytepluscdn.com,PROXY,force-remote-dns",
+    "DOMAIN-SUFFIX,byteplusvod.com,PROXY,force-remote-dns",
+    "DOMAIN-SUFFIX,tobsnssdk.com,PROXY,force-remote-dns",
 ]
 
 REJECT_RULE = re.compile(r"^DOMAIN-SUFFIX,[^,]+,[Rr]eject\s*$")
