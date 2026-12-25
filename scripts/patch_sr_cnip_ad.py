@@ -59,6 +59,14 @@ FORCE_REMOTE_DNS_BLOCK = [
     "DOMAIN-SUFFIX,tobsnssdk.com,PROXY,force-remote-dns",
 ]
 
+# 大型开源规则集引用（blackmatrix7/ios_rule_script）：
+#   Advertising.list + Advertising_Domain.list —— 广告/追踪域名 (REJECT)
+#   其中涵盖 .sentry.io / .forter.com / .toblog.tobsnssdk.com 等
+AD_BLOCK_BLOCK = [
+    "RULE-SET,https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Shadowrocket/Advertising/Advertising.list,REJECT",
+    "DOMAIN-SET,https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Shadowrocket/Advertising/Advertising_Domain.list,REJECT",
+]
+
 REJECT_RULE = re.compile(r"^DOMAIN-SUFFIX,[^,]+,[Rr]eject\s*$")
 FINAL_OLD = re.compile(r"^FINAL\s*,\s*proxy\s*$", re.I)
 FINAL_NEW = re.compile(r"^FINAL\s*,\s*proxy\s*,\s*force-remote-dns\s*$", re.I)
@@ -118,7 +126,7 @@ def patch_rule(lines):
     # 自定义域名规则：紧跟第一条规则之后（sentry.io / appsflyersdk.com -> REJECT；
     # forter.com / qa1fdg.net -> 强制走代理+远端 DNS）
     first_idx = next(i for i, l in enumerate(content) if l.strip() == FIRST_RULE)
-    missing = [r for r in (REJECT_BLOCK + FORCE_REMOTE_DNS_BLOCK)
+    missing = [r for r in (REJECT_BLOCK + FORCE_REMOTE_DNS_BLOCK + AD_BLOCK_BLOCK)
                if not any(l.strip() == r for l in content)]
     if missing:
         content[first_idx + 1:first_idx + 1] = missing
