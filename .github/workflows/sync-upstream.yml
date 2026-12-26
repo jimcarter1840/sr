@@ -35,7 +35,8 @@ jobs:
       - name: Overlay upstream files (keep .github / scripts)
         run: |
           set -euo pipefail
-          cp -a /tmp/upstream/. ./
+          # 不覆盖 .github（否则会把上游的 release.yml 带进提交，GITHUB_TOKEN 无 workflows 权限会 push 失败；也避免还原已删的 workflow）
+          tar -C /tmp/upstream --exclude='.github' -cf - . | tar -C . -xf -
 
       - name: Patch sr_cnip_ad.conf
         run: python3 scripts/patch_sr_cnip_ad.py sr_cnip_ad.conf
